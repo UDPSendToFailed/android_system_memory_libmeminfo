@@ -176,7 +176,7 @@ bool MemEventListener::isValidEventType(mem_event_type_t event_type) const {
 MemEventListener::MemEventListener(MemEventClient client, bool attachTpForTests) {
     if (client >= MemEventClient::NR_CLIENTS || client < MemEventClient::BASE) {
         LOG(ERROR) << "memevent listener failed to initialize, invalid client: " << client;
-        std::abort();
+        //std::abort();
     }
 
     mClient = client;
@@ -191,7 +191,7 @@ MemEventListener::MemEventListener(MemEventClient client, bool attachTpForTests)
      */
     if (mClient != MemEventClient::TEST_CLIENT && attachTpForTests) {
         LOG(ERROR) << "memevent listener failed to initialize, invalid configuration";
-        std::abort();
+        //std::abort();
     }
 
     memBpfRb = std::make_unique<MemBpfRingbuf>();
@@ -220,6 +220,7 @@ MemEventListener::~MemEventListener() {
 }
 
 bool MemEventListener::ok() {
+    if (!isAtLeastKernelVersion(5, 8, 0)) return false; // Force false for 3.18
     return isBpfRingBufferSupported && memBpfRb;
 }
 
